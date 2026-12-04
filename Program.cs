@@ -1,51 +1,21 @@
-using System.ComponentModel;
-using System.Text.Json;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using ModelContextProtocol.Server;
+# QA Impact MCP
 
-var builder = Host.CreateEmptyApplicationBuilder(settings: null);
-builder.Services.AddMcpServer()
-    .WithStdioServerTransport()
-    .WithToolsFromAssembly();
-await builder.Build().RunAsync();
+**Turn a user story into a review of the test steps it affects.** This local demo runs on .NET 10 and uses fictional checkout data and two read-only MCP tools.
 
-[McpServerToolType]
-public static class QaTools
-{
-    [McpServerTool(Name = "get_story"), Description("Read a fictional user story and its acceptance criteria.")]
-    public static string GetStory([Description("Fictional story ID, such as CHECKOUT-7.")] string story_id)
-    {
-        if (!string.Equals(story_id, "CHECKOUT-7", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new ArgumentException("Unknown story. Use CHECKOUT-7.", nameof(story_id));
-        }
+## What the demo shows
 
-        return JsonSerializer.Serialize(new
-        {
-            id = "CHECKOUT-7",
-            title = "Clarify the final checkout action",
-            acceptance_criteria = new[]
-            {
-                new { id = "AC-1", text = "Rename the checkout button from Save to Confirm order." }
-            }
-        });
-    }
+| Case | Current step | Suggested step | Evidence |
+| --- | --- | --- | --- |
+| QA-014 | Click **Save**. | Click **Confirm order**. | AC-1 requests the new button label. |
+| QA-015 | Open an empty cart. | Unchanged | AC-1 does not change empty-cart behavior. |
 
-    [McpServerTool(Name = "list_cases"), Description("List fictional QA cases with their numbered steps and expected results.")]
-    public static string ListCases() => JsonSerializer.Serialize(new[]
-    {
-        new
-        {
-            id = "QA-014",
-            title = "Submit a completed order",
-            steps = new[] { new { number = 1, action = "Click Save.", expected = "Order confirmation appears." } }
-        },
-        new
-        {
-            id = "QA-015",
-            title = "Show the empty-cart message",
-            steps = new[] { new { number = 1, action = "Open an empty cart.", expected = "The cart is empty." } }
-        }
-    });
-}
+## Try it
+
+1. Clone the repository, install the .NET 10 SDK, and run `dotnet build -c Release` from the repository root.
+2. Register a local **stdio** server with command `dotnet` and a single argument: the absolute path to `bin/Release/net10.0/QaImpactMcp.dll`. The compiled DLL keeps build output away from the protocol stream.
+3. Open this repository as a workspace in OpenCode so it loads [`AGENTS.md`](AGENTS.md). Connect the local server in that workspace.
+4. Ask: **Review CHECKOUT-7 against all fictional QA cases. Cite the criterion for each proposed change.**
+
+The MCP tools `get_story` and `list_cases` return the inputs. The agent compares the data and reports proposed changes. To inspect raw tool results, call `get_story` with `{"story_id":"CHECKOUT-7"}` and call `list_cases` without arguments.
+
+The demo requires no Azure DevOps account or company data. Running it through an AI client requires a model configured in that client.
