@@ -1,6 +1,6 @@
 # QA Impact MCP
 
-**Turn a user story into a review of the test steps it affects.** This local demo uses fictional checkout data and two read-only MCP tools.
+**Turn a user story into a review of the test steps it affects.** This local demo runs on .NET 10 and uses fictional checkout data and two read-only MCP tools.
 
 ## What the demo shows
 
@@ -11,8 +11,8 @@
 
 ## Try it
 
-1. Clone the repository and install [`uv`](https://docs.astral.sh/uv/getting-started/installation/).
-2. In your MCP client, register a local **stdio** server with command `uv` and arguments `run` and the absolute path to [`server.py`](server.py). The script declares its Python dependencies inline.
+1. Clone the repository, install the .NET 10 SDK, and run `dotnet build -c Release` from the repository root.
+2. Register a local **stdio** server with command `dotnet` and a single argument: the absolute path to `bin/Release/net10.0/QaImpactMcp.dll`. The compiled DLL keeps build output away from the protocol stream.
 3. Open this repository as a workspace in OpenCode so it loads [`AGENTS.md`](AGENTS.md). Connect the local server in that workspace.
 4. Ask: **Review CHECKOUT-7 against all fictional QA cases. Cite the criterion for each proposed change.**
 
